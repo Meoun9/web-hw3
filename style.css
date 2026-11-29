@@ -1,3 +1,8 @@
+/* style.css : 실습과제 #3 출발선 키트(교수 제공, https://github.com/martin-yeo/web-hw3a)
+   실습과제 #1의 스타일에서 #3에 필요한 것만 모았습니다(순위 변동, 상세 페이지, 스켈레톤은 뺌).
+   색과 글꼴은 :root의 변수만 바꾸면 사이트 전체가 바뀝니다. 맨 아래에 11주차, 12주차 규칙이 있습니다. */
+
+/* 색, 글꼴, 간격 변수(교재에 없는 문법. #1과 같음. 보너스 다크 모드는 body.dark에서 이 색 변수를 다시 정의) */
 :root {
     --bg: #141e30;
     --surface: #1f2b44;
@@ -9,41 +14,83 @@
     --gap: 20px;
 }
 
+/* 기본 */
 body {
-    background: var(--bg);
-    min-height: 100vh;
-    box-sizing: border-box;
-    margin: 16px;
+    margin: 0;
     padding: 16px;
-    font-family: var(--font-body);
+    background: var(--bg);
     color: var(--text);
+    font-family: var(--font-body);
 }
 
-/* 본문 폭과 글자색 */
-main,
-.top,
-.hero,
-footer {
-    max-width: 1100px;
-    margin: 0 auto 24px;
+a {
+    color: var(--accent);
 }
-
-/* /본문 폭과 글자색 */
 
 h1,
-footer {
-    color: var(--text);
+h2 {
+    font-family: var(--font-title);
+    font-weight: 400;
 }
 
+/* 폭 제한 */
+.top,
+.hero,
+main,
+footer {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* 헤더 (7.1) */
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+nav ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* 히어로 (6.4) : 어두운 막 + 색 그러데이션(배경 그림 없음)
+   TMDB 배경 그림을 쓰려면 둘째 linear-gradient(...)를 url("https://image.tmdb.org/t/p/w1280/여기에_backdrop_path")로 바꿉니다
+   (backdrop_path는 TMDB 응답의 값, 6주차 안내문 필드 표) */
+.hero {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url("https://image.tmdb.org/t/p/w1280/9BBTo63ANSmhC4e6r62OJFuK2GL.jpg");
+    background-size: cover;
+    background-position: center;
+    min-height: 40vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 24px;
+    border-radius: 12px;
+    box-sizing: border-box;
+    margin-bottom: 16px;
+    /* 바로 아래 툴바와 띄움 */
+}
+
+/* 보드 (7.2) : 기본 1열(미디어 쿼리에서 2열, 4열) */
+.board {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--gap);
+}
+
+/* 카드 (6주차) */
 .card {
+    position: relative;
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,
-            0, 0, 0.3);
     background: var(--surface);
-    position: relative;
-    transition: transform 0.3s, box -shadow 0.3s;
-    color: var(--text);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s, box-shadow 0.3s;
 }
 
 .card:hover {
@@ -58,162 +105,96 @@ footer {
     object-fit: cover;
 }
 
-.badge {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    background: var(--accent);
-    color: var(--text);
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-weight: bold;
-}
-
 .info {
     padding: 12px;
 }
 
-/* 헤더 플렉스 */
-.top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.info h3 {
+    margin: 0 0 4px;
 }
 
-nav ul {
-    display: flex;
-    gap: var(--gap);
-    list-style: none;
-    margin: 0;
-    padding: 0;
+.info p {
+    margin: 4px 0;
 }
 
-nav a {
-    color: var(--text);
-    text-decoration: none;
-}
-
-/* /헤더 플렉스 */
-
-/* 보드 그리드 */
-.board {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: var(--gap);
-}
-
-/* /보드 그리드 */
-
-
-/* 히어로 */
-.hero {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url("https://image.tmdb.org/t/p/w1280/9BBTo63ANSmhC4e6r62OJFuK2GL.jpg");
-    background-size: cover;
-    background-position: center;
-    min-height: 40vh;
-    padding: 24px;
-    box-sizing: border-box;
-    color: var(--text);
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-/* /히어로 */
-
+/* 배지 (6.5) : 평점 .badge는 오른쪽 위, 순위 .rank는 왼쪽 위(순위는 Step 1에서 박스오피스 카드에만) */
+.badge,
 .rank {
     position: absolute;
     top: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+}
+
+.badge {
+    right: 12px;
+    background: var(--accent);
+    color: var(--bg);
+}
+
+.rank {
     left: 12px;
     background: var(--warn);
     color: var(--text);
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-weight: bold;
 }
 
-.change.up::before {
-    content: "▲";
-    color: var(--warn);
+/* 대체 표지 : poster가 null인 카드(Step 1에서 .no-poster와 .poster-fallback을 붙임) */
+.card.no-poster .poster-fallback {
+    aspect-ratio: 2 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    font-family: var(--font-title);
+    background: linear-gradient(135deg, var(--accent), var(--surface));
 }
 
-
-.change.down::before {
-    content: "▼";
-    color: var(--accent);
+/* 푸터 : TMDB 고지와 KOBIS 출처 */
+footer {
+    margin-top: 40px;
+    font-size: 0.85rem;
 }
 
-
-.change.new::before {
-    content: "NEW";
-    color: var(--warn);
-}
-
-.detail {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--gap);
-}
-
-.detail-page {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)),
-        url("https://image.tmdb.org/t/p/w1280//4tjxYg2AbOzzG9G1YuiT2NzYhlH.jpg");
-
-    background-size: cover;
-    min-height: 100vh;
-}
-
-dt {
-    color: var(--accent);
-}
-
-/* 미디어 쿼리 1 */
+/* 미디어 쿼리 1 (7.3) : 600px 이상은 내비 가로 배치, 보드 2열 */
 @media (min-width: 600px) {
     nav ul {
         flex-direction: row;
-        gap: var(--gap);
+        gap: 20px;
     }
 
-    .detail {
-        grid-template-columns: 1fr 2fr;
-    }
-
-    .detail img {
-        width: 100%;
+    .board {
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
-/* /미디어 쿼리 1 */
-
-
-/* /미디어 쿼리 2 */
+/* 미디어 쿼리 2 : 1024px 이상은 보드 4열, 히어로 높이 60vh */
 @media (min-width: 1024px) {
+    .board {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
     .hero {
         min-height: 60vh;
     }
-
-    .hero h2 {
-        font-size: 3rem;
-    }
 }
 
-/* /미디어 쿼리 2 */
-
-
+/* 11주차 : 수업 실습 단계 3(평점 8 이상 배지), 단계 4(툴바) */
 .card.hot .badge {
     background: crimson;
     color: #fff;
 }
 
+/* flex-wrap: wrap은 11주차 규칙에 더한 것 : 좁은 화면(360px)에서 툴바가 넘치지 않게 줄을 바꿉니다 */
 .toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
     color: #fff;
 }
 
-
+/* 12주차 : 수업 실습 단계 4(♥ 버튼), 단계 6(빈 결과 문구, 인접 형제 선택자 5.2절) */
 .like {
     border: none;
     background: none;
@@ -222,17 +203,14 @@ dt {
     cursor: pointer;
 }
 
-
 .like.liked {
     color: crimson;
 }
-
 
 .state-empty {
     display: none;
     color: #fff;
 }
-
 
 .board.is-empty+.state-empty {
     display: block;
