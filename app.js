@@ -42,28 +42,101 @@ function renderCards(list) {
         // TODO Step 1 (라): m.poster가 null이면 card에 no-poster, <img> 대신 대체 표지 <div class="poster-fallback">
         card.setAttribute("data-type", m.type);
         card.setAttribute("data-title", m.title);
+        if (m.type === "boxoffice") {
+            rank = `<span class="rank">${m.rank}</span>`;
+        }
         if (m.poster === null) {
             card.classList.add("no-poster");
         }
+
+        let poster = `<img class="poster" src="${posterUrl(m.poster, "w342")}" alt="${m.title} 포스터">`;
+        if (m.poster === null) {
+            card.classList.add("no-poster");
+            poster = `<div class="poster-fallback">${m.title[0]}</div>`;
+        }
+
+        let heart = "like";
+        if (liked.includes(m.title)) {
+            heart = "like liked";
+        }
         card.innerHTML = `
-        ${m.poster === null
-                ? `<div class="poster-fallback">${m.title[0]}</div>`
-                : `<img class="poster" src="${posterUrl(m.poster, "w342")}" alt="${m.title} 포스터">`
-            }
       <span class="badge">${m.rating}</span>
       <div class="info">
         <h3>${m.title}</h3>
         <p class="year">${m.year}</p>
-        ${m.type === "boxoffice"
-                ? `<span class="rank">${m.rank}</span>`
-                : ""
-            }
+        <button class="${heart}" type="button">♥</button>
       </div>`;
         board.appendChild(card);
     }
     document.getElementById("count").textContent = list.length + "편";
+    document.getElementById("likeCount").textContent = liked.length;
+    if (list.length === 0){
+        board.classList.add("is-empty");
+    } else {
+        board.classList.remove("is-empty");
+    }
 }
 renderCards(movies);
+
+function getView() {
+    const keyword = document.getElementById("q").value;
+    const type = document.querySelector('input[name="type"]:checked').value;
+    const key = document.getElementById("sort").value;
+    let list = search(movies, keyword);
+    if (type !== "all") {
+        list = list.filter(m => m.type === type);
+    }
+    return sortBy(list, key, key !== "title");
+}
+
+function refresh() {
+    renderCards(getView());
+}
+document.getElementById("q").addEventListener("input", refresh);
+document.getElementById("sort").addEventListener("change", refresh);
+document.getElementById("typeFilter").addEventListener("change", refresh);
+refresh();
+
+// 찜한 제목 배열을 브라우저에 저장하고 불러오기
+// (교재에 없는 문법: localStorage, JSON)
+const liked = JSON.parse(localStorage.getItem("liked") || "[]");
+function saveLiked() {
+    localStorage.setItem("liked", JSON.stringify(liked));
+}
+
+// 보드 하나에만 등록 : ♥이면 찜 토글(이벤트 위임)
+document.querySelector(".board").addEventListener("click", (e) => {
+    const card = e.target.closest(".card");
+    if (!card) return;
+    const title = card.getAttribute("data-title");
+    if (e.target.closest(".like")) {
+        const i = liked.indexOf(title);
+        if (i === -1) {
+            liked.push(title);
+        } else {
+            liked.splice(i, 1);
+        }
+        saveLiked();
+        refresh();
+        return;
+    }
+    openDetail(title);
+});
+document.querySelector("closeDetail").addEventListener("click", () => {
+    dialog.close();
+});
+
+// openDetail : 제목 => 상세 대화상자를 채워서 열기(반환값 없음)
+function openDetail(title){
+    const movie = movies.find(m => m.title === title);
+    if (!movie) return;
+    document.getElementById("detailBody").innerHTML = `
+        <img src="${posterUrl(movie.poster, "w500")}" alt="${movie.title} 포스터">
+        <h2>${movie.title}</h2>
+        <p>개봉일 ${movie.date}, 평점 ${movie.rating}</p>
+        <p>${movie.overview}</p>`;
+    dialog.showModal();
+}
 
 // ===== Step 1부터 이 아래에 더합니다(끝낸 TODO 줄은 지움) =====
 // TODO Step 1: 맨 아래에서 renderCards(movies);로 카드 10장을 그려 보기
